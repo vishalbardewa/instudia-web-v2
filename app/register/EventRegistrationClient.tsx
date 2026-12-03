@@ -42,6 +42,7 @@ interface ConfirmedReservation {
   pricePerSeat: number;
   totalFee: number;
   savings: number;
+  passEmailSent: boolean;
   attendees: {
     name: string;
     email: string;
@@ -357,11 +358,12 @@ export default function EventRegistrationClient() {
         pricePerSeat: data.pricePerSeat,
         totalFee: data.totalFee,
         savings: data.savings,
+        passEmailSent: Boolean(data.synced?.passEmail),
         attendees: data.attendees,
       });
       document.getElementById("reserve-form")?.scrollIntoView({ behavior: "smooth" });
       setTimeout(() => {
-        confirmationHeadingRef.current?.focus();
+        confirmationHeadingRef.current?.focus({ preventScroll: true });
       }, 120);
     } catch {
       setIsServerError(true);
@@ -891,7 +893,9 @@ export default function EventRegistrationClient() {
                   YOU&apos;RE IN, {confirmed.attendees[0]?.name.split(" ")[0]}!
                 </h3>
                 <p className="mt-2 text-sm text-white/90">
-                  We&apos;ve emailed your confirmation pass. Show your Pass ID at check-in on{" "}
+                  {confirmed.passEmailSent
+                    ? "We've emailed your confirmation pass. Show your Pass ID at check-in on "
+                    : "Screenshot or copy your Pass ID below and show it at check-in on "}
                   <strong className="text-white">12th December 2026</strong>.
                 </p>
               </div>
