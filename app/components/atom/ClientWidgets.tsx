@@ -8,6 +8,7 @@ import { CookieBanner } from "../molecules/CookieBanner";
 
 const SearchModal = dynamic(() => import("./SearchModal"), { ssr: false });
 const MasterclassModal = dynamic(() => import("../organisms/MasterclassModal"), { ssr: false });
+const AiBotsAnimation = dynamic(() => import("./AiBotsAnimation"), { ssr: false });
 
 interface ClientWidgetsProps {
   searchOpen: boolean;
@@ -32,6 +33,7 @@ export default function ClientWidgets({
 
   return (
     <>
+      <AiBotsAnimation workshopUrl="/register" />
       <WhatsAppWidget />
       <MobileQuickBar />
       {searchOpen && <SearchModal open={searchOpen} onClose={onCloseSearch} />}
