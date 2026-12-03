@@ -25,6 +25,8 @@ const nextConfig = {
   serverExternalPackages: ['pdf2json', 'mammoth'],
   experimental: {
     optimizePackageImports: ['@heroicons/react', '@headlessui/react', '@tabler/icons-react'],
+    memoryBasedWorkersCount: true,
+    webpackMemoryOptimizations: true,
   },
   webpack: (config) => {
     config.resolve.alias.canvas = false;

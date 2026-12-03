@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
-import { google } from "googleapis";
+import { auth as googleAuth, sheets as googleSheets, sheets_v4 } from "googleapis/build/src/apis/sheets";
 
 const SPREADSHEET_ID =
   process.env.GOOGLE_SHEET_ID || "1CGcvOhNduvkwOYAtcG5v3lzJUnxUu8XbtGULdylDhiI";
@@ -31,7 +31,7 @@ function getGoogleSheetsClient() {
   const privateKey = process.env.GOOGLE_PRIVATE_KEY;
   if (!clientEmail || !privateKey) return null;
   try {
-    const auth = new google.auth.GoogleAuth({
+    const auth = new googleAuth.GoogleAuth({
       credentials: {
         client_email: clientEmail,
         // .env files turn \n into literal newlines; handle both cases
@@ -39,7 +39,7 @@ function getGoogleSheetsClient() {
       },
       scopes: ["https://www.googleapis.com/auth/spreadsheets"],
     });
-    return google.sheets({ version: "v4", auth });
+    return googleSheets({ version: "v4", auth });
   } catch (err) {
     console.error("[seminar-feedback] Failed to init Google Sheets client:", err);
     return null;
@@ -47,7 +47,7 @@ function getGoogleSheetsClient() {
 }
 
 async function appendToSheet(
-  sheets: ReturnType<typeof google.sheets>,
+  sheets: sheets_v4.Sheets,
   row: (string | number)[]
 ): Promise<{ ok: boolean; error?: unknown }> {
   try {
