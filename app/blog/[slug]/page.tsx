@@ -72,6 +72,18 @@ export default async function BlogPostPage({ params }: Props) {
   const differentCategory = otherPosts.filter((p) => p.category !== post.category);
   const topStories = [...sameCategory, ...differentCategory].slice(0, 10);
 
+  const seriesPosts = post.series
+    ? posts
+        .filter((p) => p.series === post.series)
+        .sort((a, b) => (a.seriesPart ?? 999) - (b.seriesPart ?? 999) || a.date.localeCompare(b.date))
+    : [];
+  const currentSeriesIdx = seriesPosts.findIndex((p) => p.slug === slug);
+  const prevInSeries = currentSeriesIdx > 0 ? seriesPosts[currentSeriesIdx - 1] : null;
+  const nextInSeries =
+    currentSeriesIdx >= 0 && currentSeriesIdx < seriesPosts.length - 1
+      ? seriesPosts[currentSeriesIdx + 1]
+      : null;
+
   const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   const tocItems = post!.body.filter((s) => s.heading).map((s) => ({ label: s.heading!, id: slugify(s.heading!) }));
 
@@ -149,7 +161,7 @@ export default async function BlogPostPage({ params }: Props) {
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: 'linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
 
         <Container className="relative z-10">
-          <div className="flex items-center gap-4 mb-10">
+          <div className="flex flex-wrap items-center gap-4 mb-10">
             <Link href="/blog" className="text-[10px] font-black text-white bg-black px-3 py-1 uppercase tracking-widest hover:bg-brandpurple transition-colors">
               BACK TO ALL BLOGS
             </Link>
@@ -157,6 +169,25 @@ export default async function BlogPostPage({ params }: Props) {
             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-black">
               {post.category.toUpperCase()}
             </span>
+            {post.series && (
+              <>
+                <div className="h-[1px] w-8 bg-black/30" />
+                <span className="text-[10px] font-black uppercase tracking-widest bg-[#FFE01B] text-black px-3 py-1 border-2 border-black">
+                  {post.series}
+                  {post.seriesPart ? ` · PART ${post.seriesPart}${seriesPosts.length > 1 ? ` OF ${seriesPosts.length}` : ""}` : ""}
+                </span>
+              </>
+            )}
+            {post.difficulty && (
+              <span className="text-[10px] font-black uppercase tracking-widest bg-white text-black px-2.5 py-1 border-2 border-black">
+                {post.difficulty}
+              </span>
+            )}
+            {post.pattern && (
+              <span className="text-[10px] font-bold uppercase tracking-widest text-black/60">
+                {post.pattern}
+              </span>
+            )}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-end">
@@ -520,6 +551,22 @@ export default async function BlogPostPage({ params }: Props) {
                           }
                           return null;
                         }
+                        if (item.type === "iframe") {
+                          const numericHeight = item.height ? parseInt(item.height, 10) : 620;
+                          const resolvedHeight = Number.isFinite(numericHeight) ? numericHeight : 620;
+                          return (
+                            <div key={ii} className="my-10 border-2 border-black bg-white shadow-[8px_8px_0px_#000000] overflow-hidden">
+                              <iframe
+                                src={item.src}
+                                title={item.title || "Interactive Embed"}
+                                width="100%"
+                                height={resolvedHeight}
+                                className="w-full block border-0"
+                                loading="lazy"
+                              />
+                            </div>
+                          );
+                        }
                         if (item.type === "code") {
                           const highlighted = (() => {
                             try { return hljs.highlight(item.content, { language: item.language }).value; }
@@ -550,6 +597,45 @@ export default async function BlogPostPage({ params }: Props) {
                 ))}
               </div>
             </div>
+
+            {/* Series Navigation */}
+            {post.series && (prevInSeries || nextInSeries) && (
+              <div className="mt-16 p-6 border-2 border-black bg-[#fafafa] shadow-[6px_6px_0px_#000000]">
+                <p className="text-[10px] font-black uppercase tracking-[0.35em] text-black mb-4">
+                  Series: {post.series}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {prevInSeries ? (
+                    <Link
+                      href={`/blog/${prevInSeries.slug}`}
+                      className="group p-4 border-2 border-black bg-white hover:bg-black transition-colors"
+                    >
+                      <span className="block text-[9px] font-black uppercase tracking-widest text-black/50 group-hover:text-white/60">
+                        ← Previous{prevInSeries.seriesPart ? ` (Part ${prevInSeries.seriesPart})` : ""}
+                      </span>
+                      <span className="block mt-1 text-sm font-black text-black uppercase tracking-tight group-hover:text-white">
+                        {prevInSeries.title}
+                      </span>
+                    </Link>
+                  ) : (
+                    <div />
+                  )}
+                  {nextInSeries && (
+                    <Link
+                      href={`/blog/${nextInSeries.slug}`}
+                      className="group p-4 border-2 border-black bg-white hover:bg-black transition-colors sm:text-right"
+                    >
+                      <span className="block text-[9px] font-black uppercase tracking-widest text-brandpurple group-hover:text-[#FFE01B]">
+                        Next{nextInSeries.seriesPart ? ` (Part ${nextInSeries.seriesPart})` : ""} →
+                      </span>
+                      <span className="block mt-1 text-sm font-black text-black uppercase tracking-tight group-hover:text-white">
+                        {nextInSeries.title}
+                      </span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Author Bio */}
             <AuthorCard author={authorEntity} variant="full" />

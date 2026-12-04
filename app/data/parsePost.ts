@@ -163,6 +163,36 @@ function parseBody(markdown: string): Section[] {
       continue;
     }
 
+    if (trimmed.startsWith("<!--")) {
+      while (i < lines.length && !lines[i].includes("-->")) {
+        i++;
+      }
+      i++;
+      continue;
+    }
+
+    if (trimmed.startsWith("<iframe")) {
+      const htmlLines: string[] = [lines[i]];
+      while (!lines[i].includes("</iframe>") && i + 1 < lines.length) {
+        i++;
+        htmlLines.push(lines[i]);
+      }
+      i++;
+      const block = htmlLines.join(" ");
+      const srcMatch = block.match(/src=["']([^"']+)["']/);
+      const titleMatch = block.match(/title=["']([^"']+)["']/);
+      const heightMatch = block.match(/height=["']([^"']+)["']/);
+      if (srcMatch) {
+        current.items.push({
+          type: "iframe",
+          src: srcMatch[1],
+          title: titleMatch?.[1],
+          height: heightMatch?.[1],
+        });
+      }
+      continue;
+    }
+
     const imageMatch = trimmed.match(/^!\[(.*?)\]\((.*?)\)$/);
     if (imageMatch) {
       current.items.push({ type: "image", alt: imageMatch[1], src: imageMatch[2] });
@@ -235,6 +265,10 @@ export function loadPostSummary(filename: string): PostSummary {
     authorSameAs: authorEntity.sameAs || [],
     coverImage: data.coverImage,
     ogImage: data.ogImage,
+    series: typeof data.series === "string" ? data.series : undefined,
+    seriesPart: typeof data.seriesPart === "number" ? data.seriesPart : undefined,
+    difficulty: data.difficulty === "Easy" || data.difficulty === "Medium" || data.difficulty === "Hard" ? data.difficulty : undefined,
+    pattern: typeof data.pattern === "string" ? data.pattern : undefined,
   };
 }
 

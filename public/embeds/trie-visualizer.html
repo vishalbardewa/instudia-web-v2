@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go Trie Replace Words Visualizer</title>
+  <link rel="stylesheet" href="/embeds/_shared/dsa-player.css" />
+  <style>
+    svg {
+      width: 100%;
+      height: 270px;
+      overflow: visible;
+    }
+
+    .sentence-box {
+      border: 2px solid var(--border);
+      background: var(--surface);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .word-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border: 2px solid var(--border);
+      background: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chip.scanning {
+      background: var(--yellow);
+    }
+
+    .chip.replaced {
+      background: var(--green-bg);
+      border-color: var(--green);
+      color: #14532d;
+    }
+
+    .chip.unchanged {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    .chip del {
+      opacity: 0.55;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="toolbar">
+      <div class="presets">
+        <span class="label-tag">Presets:</span>
+        <button id="preset-std" class="active-preset" type="button">Standard (cat, bat, rat)</button>
+        <button id="preset-nested" type="button">Nested Roots (catt, cat)</button>
+      </div>
+      <div class="controls">
+        <button id="btn-prev" type="button">Prev</button>
+        <button id="btn-play" class="primary" type="button">Play</button>
+        <button id="btn-next" type="button">Next</button>
+        <button id="btn-reset" type="button">Reset</button>
+        <select id="speed-select" class="speed-select" aria-label="Playback speed">
+          <option value="950">1x</option>
+          <option value="500">2x</option>
+          <option value="1500">0.5x</option>
+        </select>
+        <span class="step-counter" id="step-counter">0 / 0</span>
+      </div>
+    </div>
+
+    <div class="inputs-row">
+      <div class="field">
+        <label for="dict-input">Dictionary (comma-separated, a-z)</label>
+        <input id="dict-input" type="text" value="cat, bat, rat" />
+      </div>
+      <div class="field">
+        <label for="sent-input">Sentence (space-separated, a-z)</label>
+        <input id="sent-input" type="text" value="the cattle was rattled by the battery" />
+      </div>
+      <button id="btn-apply" class="primary" type="button">Apply</button>
+    </div>
+
+    <div class="main-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <span>Trie (rootNode)</span>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:#ffe01b;"></span>Active</span>
+            <span class="legend-item"><span class="dot" style="background:#dcfce7;border-color:#16a34a;"></span>isEnd</span>
+          </div>
+        </div>
+        <div class="svg-wrap">
+          <svg id="trie-svg" viewBox="0 0 520 260" aria-label="Trie visualization"></svg>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <span>Execution State</span>
+          <span id="phase-badge" class="phase-badge phase-build">BUILD</span>
+        </div>
+        <div class="state-body">
+          <div id="narration" class="narration">Press Play or Next to step through the algorithm.</div>
+          <div id="vars-grid" class="vars-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sentence-box">
+      <div class="label-tag">Sentence Words (in-place replacement)</div>
+      <div id="word-chips" class="word-chips"></div>
+    </div>
+  </div>
+
+  <script src="/embeds/_shared/dsa-player.js"></script>
+  <script>
+    (function () {
+      const PRESETS = {
+        std: {
+          dict: "cat, bat, rat",
+          sent: "the cattle was rattled by the battery"
+        },
+        nested: {
+          dict: "catt, cat, bat, rat",
+          sent: "the cattle was rattled by the battery"
+        }
+      };
+
+      const dictInput = document.getElementById("dict-input");
+      const sentInput = document.getElementById("sent-input");
+      const btnApply = document.getElementById("btn-apply");
+      const btnStd = document.getElementById("preset-std");
+      const btnNested = document.getElementById("preset-nested");
+      const wordChips = document.getElementById("word-chips");
+      const trieSvg = document.getElementById("trie-svg");
+
+      function cleanAlpha(str) {
+        return str.toLowerCase().replace(/[^a-z]/g, "");
+      }
+
+      function cloneTrie(node) {
+        const copy = {
+          id: node.id,
+          char: node.char,
+          isEnd: node.isEnd,
+          children: {}
+        };
+        for (const k of Object.keys(node.children)) {
+          copy.children[k] = cloneTrie(node.children[k]);
+        }
+        return copy;
+      }
+
+      function buildSteps() {
+        const dict = dictInput.value
+          .split(",")
+          .map((s) => cleanAlpha(s.trim()))
+          .filter(Boolean);
+        const words = sentInput.value
+          .trim()
+          .split(/\s+/)
+          .map((s) => cleanAlpha(s))
+          .filter(Boolean);
+
+        let nextId = 1;
+        const root = { id: 0, char: "root", isEnd: false, children: {} };
+        const wordStates = words.map((w) => ({
+          original: w,
+          current: w,
+          status: "pending"
+        }));
+
+        const generated = [];
+
+        function pushStep(opts) {
+          generated.push({
+            phase: opts.phase,
+            trie: cloneTrie(root),
+            activeNodeId: opts.activeNodeId ?? 0,
+            newNodeId: opts.newNodeId ?? null,
+            words: wordStates.map((w) => ({ ...w })),
+            activeWordIdx: opts.activeWordIdx ?? -1,
+            narration: opts.narration,
+            vars: [
+              { label: "Current Word", value: opts.varWord ?? "—" },
+              { label: "Index (i) & Char", value: opts.varChar ?? "—" },
+              { label: "curr.isEnd", value: opts.varEnd ?? "false" },
+              { label: "Action", value: opts.varAction ?? "—" }
+            ]
+          });
+        }
+
+        pushStep({
+          phase: "BUILD",
+          activeNodeId: 0,
+          varAction: "Init root",
+          narration: "Initialized empty rootNode. Ready to insert dictionary roots."
+        });
+
+        for (const d of dict) {
+          let curr = root;
+          pushStep({
+            phase: "BUILD",
+            activeNodeId: curr.id,
+            varWord: `"${d}"`,
+            varEnd: String(curr.isEnd),
+            varAction: "Start insert",
+            narration: `Build Phase: inserting root "${d}" starting from root.`
+          });
+
+          for (let i = 0; i < d.length; i++) {
+            const ch = d[i];
+            let created = null;
+            if (!curr.children[ch]) {
+              curr.children[ch] = {
+                id: nextId++,
+                char: ch,
+                isEnd: false,
+                children: {}
+              };
+              created = curr.children[ch].id;
+            }
+            curr = curr.children[ch];
+            pushStep({
+              phase: "BUILD",
+              activeNodeId: curr.id,
+              newNodeId: created,
+              varWord: `"${d}"`,
+              varChar: `i=${i}, '${ch}'`,
+              varEnd: String(curr.isEnd),
+              varAction: created !== null ? `Alloc '${ch}'` : `Visit '${ch}'`,
+              narration: created !== null
+                ? `children['${ch}'-'a'] was nil — created new rootNode for '${ch}'.`
+                : `children['${ch}'-'a'] exists — moved curr to '${ch}'.`
+            });
+          }
+
+          curr.isEnd = true;
+          pushStep({
+            phase: "BUILD",
+            activeNodeId: curr.id,
+            varWord: `"${d}"`,
+            varEnd: "true",
+            varAction: "isEnd = true",
+            narration: `Finished "${d}": marked curr.isEnd = true.`
+          });
+        }
+
+        for (let idx = 0; idx < wordStates.length; idx++) {
+          const w = wordStates[idx].original;
+          wordStates[idx].status = "scanning";
+          let curr = root;
+          let replaced = false;
+
+          pushStep({
+            phase: "REPLACE",
+            activeNodeId: 0,
+            activeWordIdx: idx,
+            varWord: `"${w}"`,
+            varEnd: "false",
+            varAction: "Scan word",
+            narration: `Replace Phase: scanning "${w}" from root.`
+          });
+
+          for (let i = 0; i < w.length; i++) {
+            const ch = w[i];
+            if (!curr.children[ch]) {
+              wordStates[idx].status = "unchanged";
+              pushStep({
+                phase: "REPLACE",
+                activeNodeId: curr.id,
+                activeWordIdx: idx,
+                varWord: `"${w}"`,
+                varChar: `i=${i}, '${ch}'`,
+                varEnd: String(curr.isEnd),
+                varAction: "nil -> break",
+                narration: `children['${ch}'-'a'] is nil — no root prefix matches "${w}". Keep "${w}".`
+              });
+              break;
+            }
+
+            curr = curr.children[ch];
+            if (curr.isEnd) {
+              const prefix = w.slice(0, i + 1);
+              wordStates[idx].current = prefix;
+              wordStates[idx].status = "replaced";
+              replaced = true;
+              pushStep({
+                phase: "REPLACE",
+                activeNodeId: curr.id,
+                activeWordIdx: idx,
+                varWord: `"${w}"`,
+                varChar: `i=${i}, '${ch}'`,
+                varEnd: "true",
+                varAction: `Replace -> "${prefix}"`,
+                narration: `curr.isEnd is true at '${ch}'! Shortest root "${prefix}" found; replaced "${w}" and broke.`
+              });
+              break;
+            } else {
+              pushStep({
+                phase: "REPLACE",
+                activeNodeId: curr.id,
+                activeWordIdx: idx,
+                varWord: `"${w}"`,
+                varChar: `i=${i}, '${ch}'`,
+                varEnd: "false",
+                varAction: `Step '${ch}'`,
+                narration: `Moved to '${ch}' (isEnd is false, keep scanning).`
+              });
+            }
+          }
+
+          if (!replaced && wordStates[idx].status === "scanning") {
+            wordStates[idx].status = "unchanged";
+            pushStep({
+              phase: "REPLACE",
+              activeNodeId: curr.id,
+              activeWordIdx: idx,
+              varWord: `"${w}"`,
+              varEnd: String(curr.isEnd),
+              varAction: "End of word",
+              narration: `Reached end of "${w}" without hitting isEnd == true. Keep "${w}".`
+            });
+          }
+        }
+
+        const finalSentence = wordStates.map((w) => w.current).join(" ");
+        pushStep({
+          phase: "DONE",
+          activeNodeId: 0,
+          varWord: "—",
+          varChar: "—",
+          varEnd: "—",
+          varAction: "Return",
+          narration: `Complete! Output: "${finalSentence}"`
+        });
+
+        return generated;
+      }
+
+      function layoutTrie(root) {
+        const positions = new Map();
+        const edges = [];
+        let leafIndex = 0;
+
+        function countLeaves(node) {
+          const keys = Object.keys(node.children).sort();
+          if (keys.length === 0) return 1;
+          return keys.reduce((acc, k) => acc + countLeaves(node.children[k]), 0);
+        }
+
+        const totalLeaves = Math.max(1, countLeaves(root));
+        const width = 500;
+        const levelGap = 48;
+
+        function assign(node, depth) {
+          const keys = Object.keys(node.children).sort();
+          const y = 26 + depth * levelGap;
+          if (keys.length === 0) {
+            const x = totalLeaves === 1 ? width / 2 : 36 + (leafIndex * (width - 72)) / (totalLeaves - 1);
+            leafIndex++;
+            positions.set(node.id, { x, y, node });
+            return x;
+          }
+          const childXs = keys.map((k) => {
+            const child = node.children[k];
+            const cx = assign(child, depth + 1);
+            edges.push({ from: node.id, to: child.id, label: k });
+            return cx;
+          });
+          const x = (childXs[0] + childXs[childXs.length - 1]) / 2;
+          positions.set(node.id, { x, y, node });
+          return x;
+        }
+
+        assign(root, 0);
+        return { positions, edges };
+      }
+
+      function renderTrie(step) {
+        const { positions, edges } = layoutTrie(step.trie);
+        const maxY = Math.max(220, ...Array.from(positions.values()).map((p) => p.y + 34));
+        trieSvg.setAttribute("viewBox", `0 0 500 ${maxY}`);
+
+        let svgHtml = "";
+        for (const edge of edges) {
+          const p1 = positions.get(edge.from);
+          const p2 = positions.get(edge.to);
+          const isActiveEdge = edge.to === step.activeNodeId;
+          svgHtml += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${isActiveEdge ? "#c21bff" : "#94a3b8"}" stroke-width="${isActiveEdge ? 3 : 2}" />`;
+        }
+
+        for (const { x, y, node } of positions.values()) {
+          const isActive = node.id === step.activeNodeId;
+          const isNew = node.id === step.newNodeId;
+          let fill = "#ffffff";
+          let stroke = "#0f172a";
+          if (node.isEnd) {
+            fill = "#dcfce7";
+            stroke = "#16a34a";
+          }
+          if (isActive) {
+            fill = "#ffe01b";
+            stroke = "#0f172a";
+          }
+          if (isNew) {
+            stroke = "#c21bff";
+          }
+
+          const r = node.id === 0 ? 18 : 15;
+          svgHtml += `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${isActive ? 3 : 2}" />`;
+          svgHtml += `<text x="${x}" y="${y + 4}" text-anchor="middle" font-size="${node.id === 0 ? 10 : 12}" font-weight="800" font-family="ui-monospace, monospace" fill="#0f172a">${node.char}</text>`;
+          if (node.isEnd) {
+            svgHtml += `<circle cx="${x + r - 2}" cy="${y - r + 2}" r="4" fill="#16a34a" stroke="#fff" stroke-width="1.5" />`;
+          }
+        }
+
+        trieSvg.innerHTML = svgHtml;
+      }
+
+      const player = window.DsaPlayer.mount({
+        buildSteps,
+        renderStep: function (step) {
+          wordChips.innerHTML = step.words.map((w, idx) => {
+            const cls = idx === step.activeWordIdx ? "scanning" : w.status;
+            if (w.status === "replaced") {
+              return `<span class="chip ${cls}"><del>${w.original}</del><span>${w.current}</span></span>`;
+            }
+            return `<span class="chip ${cls}">${w.current}</span>`;
+          }).join("");
+          renderTrie(step);
+        }
+      });
+
+      btnApply.addEventListener("click", player.reload);
+
+      btnStd.addEventListener("click", () => {
+        dictInput.value = PRESETS.std.dict;
+        sentInput.value = PRESETS.std.sent;
+        btnStd.classList.add("active-preset");
+        btnNested.classList.remove("active-preset");
+        player.reload();
+      });
+
+      btnNested.addEventListener("click", () => {
+        dictInput.value = PRESETS.nested.dict;
+        sentInput.value = PRESETS.nested.sent;
+        btnNested.classList.add("active-preset");
+        btnStd.classList.remove("active-preset");
+        player.reload();
+      });
+    })();
+  </script>
+</body>
+</html>

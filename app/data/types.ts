@@ -11,6 +11,7 @@ export type ContentItem =
   | { type: "image"; src: string; alt: string }
   | { type: "chart"; chartType: "bar" | "line" | "area"; title?: string; data: any[]; units?: string }
   | { type: "widget"; widgetId: string; spec?: any }
+  | { type: "iframe"; src: string; title?: string; height?: string }
   | { type: "code"; language: string; content: string };
 
 export interface Section {
@@ -37,6 +38,10 @@ export interface Post {
   authorSameAs?: string[];
   coverImage: string;
   ogImage?: string;
+  series?: string;
+  seriesPart?: number;
+  difficulty?: "Easy" | "Medium" | "Hard";
+  pattern?: string;
   body: Section[];
 }
 

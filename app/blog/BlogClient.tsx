@@ -66,6 +66,11 @@ function SwissBrutalistCard({
             <span className="text-[10px] font-black text-white bg-black px-2 py-0.5">
               {String(index + 1).padStart(2, "0")}
             </span>
+            {post.series && (
+              <span className="text-[10px] font-black uppercase tracking-wider bg-[#FFE01B] text-black px-2 py-0.5 border border-black">
+                {post.series}{post.seriesPart ? ` #${post.seriesPart}` : ""}
+              </span>
+            )}
             <div className="flex-1 h-[1px] bg-black" />
             <span className="text-[10px] font-bold text-black uppercase tracking-widest">
               {post.readTime}
