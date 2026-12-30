@@ -46,7 +46,7 @@ const contacts = [
   {
     label: "Collaborate",
     tag: "Partnerships",
-    email: "hello@instudianagaland.com",
+    email: "partnerships@instudianagaland.com",
     phone: "+91 87985 87779",
     accent: "border-brandpurple/20 bg-brandpurple/5",
     dot: "bg-brandpurple",
@@ -54,7 +54,7 @@ const contacts = [
   {
     label: "Join Our Team",
     tag: "Careers",
-    email: "hello@instudianagaland.com",
+    email: "careers@instudianagaland.com",
     phone: "+91 87985 87779",
     accent: "border-brightyellow/25 bg-brightyellow/5",
     dot: "bg-brightyellow",
