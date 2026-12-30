@@ -10,7 +10,7 @@ export function LocalBusinessSchema() {
     description:
       "Premier computer training & skill development institute in Dimapur, Nagaland offering certification courses in programming, web development, graphic design, Tally with GST, and office applications.",
     telephone: "+918798587779",
-    email: "instudia.nagaland@gmail.com",
+    email: "hello@instudianagaland.com",
     address: {
       "@type": "PostalAddress",
       streetAddress: "Vikiye Center, 1st Floor, Notun Bosti",

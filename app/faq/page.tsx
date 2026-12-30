@@ -157,7 +157,7 @@ export default function FAQPage() {
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4">
               <a
-                href="mailto:instudia.nagaland@gmail.com"
+                href="mailto:hello@instudianagaland.com"
                 className="px-8 py-3 bg-brandpurple hover:bg-brandpurple/90 rounded-full font-bold transition-all shadow-lg shadow-brandpurple/20"
               >
                 Email Support

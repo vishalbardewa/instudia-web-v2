@@ -185,7 +185,7 @@ const sections = [
     id: "contact",
     title: "Grievances & Contact",
     contact: {
-      email: "instudia.nagaland@gmail.com",
+      email: "hello@instudianagaland.com",
       phone: "+91-8798-587-779",
       address:
         "First Floor, Vikiye Center, Notun Bosti, Dimapur, Nagaland 797112",
@@ -328,10 +328,10 @@ export default function TermsPage() {
             <p className="text-xs text-gray-500 mt-1">
               Reach out to our team at{" "}
               <a
-                href="mailto:instudia.nagaland@gmail.com"
+                href="mailto:hello@instudianagaland.com"
                 className="text-brandpurple font-semibold hover:underline"
               >
-                instudia.nagaland@gmail.com
+                hello@instudianagaland.com
               </a>{" "}
               or call{" "}
               <a href="tel:+918798587779" className="text-brandpurple font-semibold hover:underline">

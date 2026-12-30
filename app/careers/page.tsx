@@ -276,10 +276,10 @@ export default function CareersPage() {
           <p className="mt-3 text-gray-500">
             Don&apos;t see a perfect fit? Drop us your CV at{" "}
             <a
-              href="mailto:instudia.nagaland@gmail.com"
+              href="mailto:hello@instudianagaland.com"
               className="text-brandpurple font-semibold hover:underline"
             >
-              instudia.nagaland@gmail.com
+              hello@instudianagaland.com
             </a>{" "}
             — we always want to hear from talented people.
           </p>
@@ -351,7 +351,7 @@ export default function CareersPage() {
                   </div>
 
                   <a
-                    href={`mailto:instudia.nagaland@gmail.com?subject=Application: ${encodeURIComponent(job.title)}`}
+                    href={`mailto:hello@instudianagaland.com?subject=Application: ${encodeURIComponent(job.title)}`}
                     className="inline-flex items-center gap-2 rounded-2xl bg-brandpurple px-5 py-2.5 text-sm font-extrabold text-white hover:bg-brandpurple/90 transition-all hover:-translate-y-0.5 shadow-md shadow-brandpurple/20"
                   >
                     Apply for this role
@@ -382,7 +382,7 @@ export default function CareersPage() {
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
                 <a
-                  href="mailto:instudia.nagaland@gmail.com?subject=Open Application — instudia"
+                  href="mailto:hello@instudianagaland.com?subject=Open Application — instudia"
                   className="inline-flex items-center gap-2 rounded-2xl bg-brandpurple px-6 py-3 text-sm font-extrabold text-white hover:bg-brandpurple/90 transition-all hover:-translate-y-0.5 shadow-lg shadow-brandpurple/20"
                 >
                   Send Open Application

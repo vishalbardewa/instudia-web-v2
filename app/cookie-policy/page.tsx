@@ -76,7 +76,7 @@ You are advised to review this Cookie Policy periodically for any changes. Chang
   {
     id: "contact",
     title: "Contact Us",
-    body: `If you have any questions about our Cookie Policy, please contact us:\n\nEmail: instudia.nagaland@gmail.com\nPhone: +91-8798-587-779\nAddress: First Floor, Vikiye Center, Notun Bosti, Dimapur, Nagaland 797112`,
+    body: `If you have any questions about our Cookie Policy, please contact us:\n\nEmail: hello@instudianagaland.com\nPhone: +91-8798-587-779\nAddress: First Floor, Vikiye Center, Notun Bosti, Dimapur, Nagaland 797112`,
   },
 ];
 

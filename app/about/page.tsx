@@ -27,7 +27,7 @@ const jsonLd = {
   name: "instudia",
   description:
     "Nagaland's career-first tech institute in Dimapur, empowering students to upskill and build careers in IT, design, and finance.",
-  email: "instudia.nagaland@gmail.com",
+  email: "hello@instudianagaland.com",
   telephone: "+91-8798-587779",
   address: {
     "@type": "PostalAddress",

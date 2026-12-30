@@ -238,10 +238,10 @@ export default function Footer() {
                 <div className="flex items-center gap-2.5">
                   <EnvelopeIcon className="w-4 h-4 text-brandpurple shrink-0" />
                   <a
-                    href="mailto:instudia.nagaland@gmail.com"
+                    href="mailto:hello@instudianagaland.com"
                     className="hover:text-neutral-900 transition-colors"
                   >
-                    <span itemProp="email">instudia.nagaland@gmail.com</span>
+                    <span itemProp="email">hello@instudianagaland.com</span>
                   </a>
                 </div>
 

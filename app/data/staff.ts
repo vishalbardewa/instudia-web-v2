@@ -18,7 +18,7 @@ export const staff: StaffMember[] = [
     designation: "Director",
     department: "Management",
     phone: "+91 8798-587-779",
-    email: "instudia.nagaland@gmail.com",
+    email: "daniel.changkiri@instudianagaland.com",
     photo:
       "https://ik.imagekit.io/dxffek9yf/blogman/authors/new-logo-with-white-bg.png?updatedAt=1775053172327&tr=cm-extract,w-0.7,h-0.7",
     bio: "Visionary leader driving instudia's mission to bridge the tech skills gap in Nagaland.",
@@ -30,7 +30,7 @@ export const staff: StaffMember[] = [
     designation: "Accounting Faculty",
     department: "Academics",
     phone: "+91 8798-587-779",
-    email: "instudia.nagaland@gmail.com",
+    email: "hello@instudianagaland.com",
     photo:
       "https://ik.imagekit.io/dxffek9yf/blogman/authors/new-logo-with-white-bg.png?updatedAt=1775053172327&tr=cm-extract,w-0.7,h-0.7",
     bio: "Dedicated faculty member specializing in Tally, GST, and business accounting fundamentals.",
@@ -41,7 +41,7 @@ export const staff: StaffMember[] = [
     designation: "Technical Advisor",
     department: "Technology",
     phone: "+91 9233-606-322",
-    email: "instudianagaland@gmail.com",
+    email: "hello@instudianagaland.com",
     photo:
       "https://ik.imagekit.io/dxffek9yf/blogman/authors/new-logo-with-white-bg.png?updatedAt=1775053172327&tr=cm-extract,w-0.7,h-0.7",
     bio: "Full-stack developer and technical advisor powering instudia's digital infrastructure.",
@@ -53,7 +53,7 @@ export const staff: StaffMember[] = [
     designation: "Marketing Intern",
     department: "Marketing",
     phone: "+91 9863-832-170",
-    email: "instudia.nagaland@gmail.com",
+    email: "hello@instudianagaland.com",
     photo:
       "https://ik.imagekit.io/dxffek9yf/blogman/authors/new-logo-with-white-bg.png?updatedAt=1775053172327&tr=cm-extract,w-0.7,h-0.7",
     bio: "Marketing intern driving instudia's mission to bridge the tech skills gap in Nagaland.",

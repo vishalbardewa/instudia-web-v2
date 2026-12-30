@@ -106,7 +106,7 @@ Data collection: We collect and process user phone numbers solely to send WhatsA
 
 Use of Data: Used only for the specific communication purpose you opted into (e.g., updates, notifications). We do not sell or share this data with third parties.
 
-Data Deletion: Users can request data deletion by replying "STOP" or emailing instudia.nagaland@gmail.com. We will remove your data within 48 hours.
+Data Deletion: Users can request data deletion by replying "STOP" or emailing hello@instudianagaland.com. We will remove your data within 48 hours.
 
 Security: We use Meta's official Cloud API, which ensures end-to-end encryption for message content.`,
   },
@@ -120,7 +120,7 @@ You are advised to review this Privacy Policy periodically. Changes are effectiv
   {
     id: "contact",
     title: "Contact Us",
-    body: `If you have any questions about this Privacy Policy, please contact us:\n\nEmail: instudia.nagaland@gmail.com\nPhone: +91-8798-587-779\nAddress: First Floor, Vikiye Center, Notun Bosti, Dimapur, Nagaland 797112`,
+    body: `If you have any questions about this Privacy Policy, please contact us:\n\nEmail: hello@instudianagaland.com\nPhone: +91-8798-587-779\nAddress: First Floor, Vikiye Center, Notun Bosti, Dimapur, Nagaland 797112`,
   },
 ];
 
@@ -232,8 +232,8 @@ export default function PrivacyPolicyPage() {
             <p className="text-sm font-bold text-[#1B1C1E]">Your data is safe with us</p>
             <p className="text-xs text-gray-500 mt-1">
               instudia is committed to protecting your privacy. We never sell your personal data to third parties. For questions, contact{" "}
-              <a href="mailto:instudia.nagaland@gmail.com" className="text-brandpurple font-semibold hover:underline">
-                instudia.nagaland@gmail.com
+              <a href="mailto:hello@instudianagaland.com" className="text-brandpurple font-semibold hover:underline">
+                hello@instudianagaland.com
               </a>
             </p>
           </div>

@@ -436,7 +436,7 @@ export default function HostSeminarPage() {
                 </p>
                 <div className="flex flex-wrap items-center gap-3 text-xs">
                   <a
-                    href="mailto:instudia.nagaland@gmail.com"
+                    href="mailto:hello@instudianagaland.com"
                     className="inline-flex items-center gap-1.5 font-bold text-white hover:text-brandpurple transition-colors underline"
                   >
                     <span>Email Proposal Desk</span>
